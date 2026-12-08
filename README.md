@@ -8,6 +8,7 @@ The repositories queried are:
 -   Wolfi OS @ [https://packages.wolfi.dev/os/x86_64/APKINDEX.tar.gz](https://packages.wolfi.dev/os/x86_64/APKINDEX.tar.gz)
 -   Wolfi OS Enterprise Packages (Non Free maintained by Chainguard) @ [https://packages.cgr.dev/os/x86_64/APKINDEX.tar.gz](https://packages.cgr.dev/os/x86_64/APKINDEX.tar.gz)
 -   Wolfi OS Extra Packages (Non Free maintained by Chainguard) @ [https://packages.cgr.dev/extras/x86_64/APKINDEX.tar.g](https://packages.cgr.dev/extras/x86_64/APKINDEX.tar.gz)
+-   Memory Safe Packages (maintained by Chainguard, requires an auth token) @ [https://apk.cgr.dev/memory-safe/x86_64/APKINDEX.tar.gz](https://apk.cgr.dev/memory-safe/x86_64/APKINDEX.tar.gz)
 
 ## installation 
 

@@ -37,5 +37,6 @@ var (
 		WOLFI:              "https://packages.wolfi.dev/os/x86_64/APKINDEX.tar.gz",
 		ENTERPRISEPACKAGES: "https://apk.cgr.dev/chainguard-private/x86_64/APKINDEX.tar.gz",
 		EXTRAPACKAGES:      "https://apk.cgr.dev/extra-packages/x86_64/APKINDEX.tar.gz",
+		MEMORYSAFE:         "https://apk.cgr.dev/memory-safe/x86_64/APKINDEX.tar.gz",
 	}
 )
