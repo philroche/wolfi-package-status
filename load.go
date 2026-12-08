@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -10,6 +11,10 @@ import (
 )
 
 type Scheme string
+
+// errAccessDenied means the repository refused the request (HTTP 401 or 403),
+// usually because the auth token is not entitled to that repository.
+var errAccessDenied = errors.New("access denied")
 
 var (
 	HTTPS Scheme = "https"
@@ -61,7 +66,14 @@ func fetchAPKIndex(index APKIndex, ref, httpBasicAuthPassword string) (io.ReadCl
 			return nil, fmt.Errorf("failed to download APKINDEX file %s: %w", ref, err)
 		}
 
-		return resp.Body, nil
+		switch resp.StatusCode {
+		case http.StatusOK:
+			return resp.Body, nil
+		case http.StatusUnauthorized, http.StatusForbidden:
+			return nil, closeBody(resp.Body, fmt.Errorf("%w: %s returned %s", errAccessDenied, ref, resp.Status))
+		default:
+			return nil, closeBody(resp.Body, fmt.Errorf("failed to download APKINDEX file %s: %s", ref, resp.Status))
+		}
 	case FILE:
 		file, err := os.Open(ref)
 		if err != nil {
@@ -71,4 +83,13 @@ func fetchAPKIndex(index APKIndex, ref, httpBasicAuthPassword string) (io.ReadCl
 	default:
 		return nil, fmt.Errorf("%s scheme not support for apk index reference", scheme)
 	}
+}
+
+// closeBody closes a response body that will not be read and adds any close
+// error to err.
+func closeBody(body io.Closer, err error) error {
+	if closeErr := body.Close(); closeErr != nil {
+		return errors.Join(err, closeErr)
+	}
+	return err
 }
