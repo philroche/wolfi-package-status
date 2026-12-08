@@ -20,6 +20,7 @@ const (
 	WOLFI              APKIndex = "wolfi os"
 	ENTERPRISEPACKAGES APKIndex = "enterprise packages"
 	EXTRAPACKAGES      APKIndex = "extra packages"
+	MEMORYSAFE         APKIndex = "memory safe"
 	LOCAL              APKIndex = "local"
 )
 

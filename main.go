@@ -16,7 +16,9 @@ import (
 	"os"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
+	"sync"
 
 	"github.com/dustin/go-humanize"
 	"gitlab.alpinelinux.org/alpine/go/repository"
@@ -116,12 +118,24 @@ func execute(
 	result := &PackageInfoOutput{
 		Result: make(map[string]PackageData),
 	}
-	var g errgroup.Group
+	var (
+		g          errgroup.Group
+		skippedMu  sync.Mutex
+		skippedMsg []string
+	)
 	g.SetLimit(runtime.NumCPU())
 	for indexName, url := range APKIndexURLs {
 		indexName, url := indexName, url
 		g.Go(func() error {
 			reader, err := fetchAPKIndex(indexName, url, httpBasicAuthPassword)
+			if errors.Is(err, errAccessDenied) {
+				// Name each repository the token cannot read, instead of
+				// failing to parse the error page as an APKINDEX archive.
+				skippedMu.Lock()
+				skippedMsg = append(skippedMsg, fmt.Sprintf("warning: skipping %s repository: %v\n", indexName, err))
+				skippedMu.Unlock()
+				return nil
+			}
 			if err != nil {
 				return err
 			}
@@ -146,8 +160,13 @@ func execute(
 			return nil
 		})
 	}
-	if err := g.Wait(); err != nil {
-		fmt.Fprintf(ErrorStream, "failed to fetch package info from index: %v", err)
+	err = g.Wait()
+	slices.Sort(skippedMsg)
+	for _, msg := range skippedMsg {
+		fmt.Fprint(ErrorStream, msg)
+	}
+	if err != nil {
+		fmt.Fprintf(ErrorStream, "failed to fetch package info from index: %v\n", err)
 	}
 
 	result.Sort()
