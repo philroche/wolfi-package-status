@@ -36,7 +36,9 @@ func Test_ExecuteSkipsRepositoriesThatDenyAccess(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/ok/APKINDEX.tar.gz":
-			_, _ = w.Write(archive)
+			if _, err := w.Write(archive); err != nil {
+				t.Errorf("writing test APKINDEX archive: %v", err)
+			}
 		case "/unauthorized/APKINDEX.tar.gz":
 			w.WriteHeader(http.StatusUnauthorized)
 		case "/forbidden/APKINDEX.tar.gz":
@@ -55,8 +57,12 @@ func Test_ExecuteSkipsRepositoriesThatDenyAccess(t *testing.T) {
 
 	execute([]string{"test-pkg"}, false, false, false, false, false, "", "token")
 
-	out := WriteStream.(*bytes.Buffer).String()
-	errOut := ErrorStream.(*bytes.Buffer).String()
+	outBuf, ok := WriteStream.(*bytes.Buffer)
+	require.True(t, ok, "WriteStream is not a *bytes.Buffer")
+	errBuf, ok := ErrorStream.(*bytes.Buffer)
+	require.True(t, ok, "ErrorStream is not a *bytes.Buffer")
+	out := outBuf.String()
+	errOut := errBuf.String()
 
 	assert.Contains(t, out, "1.2.3-r0")
 	assert.Contains(t, out, "in enterprise packages repository")
