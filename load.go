@@ -53,7 +53,7 @@ func fetchAPKIndex(index APKIndex, ref, httpBasicAuthPassword string) (io.ReadCl
 		}
 
 		// Add the auth token to the request header but only for non public repositories
-		if httpBasicAuthPassword != "" && index != WOLFI {
+		if httpBasicAuthPassword != "" && !isPublic(index) {
 			encodedAuth := base64.StdEncoding.EncodeToString([]byte("user:" + httpBasicAuthPassword))
 			req.Header.Set("Authorization", "Basic "+encodedAuth)
 		}
@@ -92,4 +92,11 @@ func closeBody(body io.Closer, err error) error {
 		return errors.Join(err, closeErr)
 	}
 	return err
+}
+
+// isPublic reports whether a repository is readable without an auth token.
+// The token is not sent to these, so an expired or unentitled token cannot
+// stop them being read.
+func isPublic(index APKIndex) bool {
+	return index == WOLFI || index == WOLFISOURCE
 }
