@@ -38,5 +38,9 @@ var (
 		ENTERPRISEPACKAGES: "https://apk.cgr.dev/chainguard-private/x86_64/APKINDEX.tar.gz",
 		EXTRAPACKAGES:      "https://apk.cgr.dev/extra-packages/x86_64/APKINDEX.tar.gz",
 		MEMORYSAFE:         "https://apk.cgr.dev/memory-safe/x86_64/APKINDEX.tar.gz",
+		// Wolfi source packages are published only here, not at packages.wolfi.dev.
+		// Enterprise, extras and memory-safe source packages are not served by any
+		// shared source index (chainguard-private/src and the others return 404).
+		WOLFISOURCE: "https://apk.cgr.dev/chainguard/src/x86_64/APKINDEX.tar.gz",
 	}
 )

@@ -21,7 +21,11 @@ const (
 	ENTERPRISEPACKAGES APKIndex = "enterprise packages"
 	EXTRAPACKAGES      APKIndex = "extra packages"
 	MEMORYSAFE         APKIndex = "memory safe"
-	LOCAL              APKIndex = "local"
+	// WOLFISOURCE holds the <origin>-source packages of wolfi builds: each
+	// build's complete corresponding source. They are never listed in a binary
+	// index, so they are only found through this separate source index.
+	WOLFISOURCE APKIndex = "wolfi source"
+	LOCAL       APKIndex = "local"
 )
 
 // PackageMeta represents a single package version entry in the JSON
